@@ -8,6 +8,7 @@
     이 코드는 어딘가 고장나 있습니다. 어디가 왜 고장났는지 찾는 것이
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
+import sys
 import csv
 
 import config
@@ -80,6 +81,15 @@ def 표_찍기(제목, 표, 단위):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
 
+def 내보내기(합계_표, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계_표.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
+
+
 def 분석하고_출력하기(남김, 설정):
     """분류별 합계 · 건수 · 최댓값과 전체 평균을 화면에 찍는다."""
     단위 = 설정["단위"]
@@ -106,9 +116,17 @@ def 분석하고_출력하기(남김, 설정):
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
+    내보내기(합계_표)
+    print("결과를 결과.csv 파일로 저장했습니다.")
+
 
 def main():
-    설정 = config.설정()
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
@@ -125,3 +143,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
